@@ -1,0 +1,500 @@
+:root {
+  --bg: #0B0B0C;
+  --workspace-bg: #151618;
+  --chrome-bg: #101113;
+  --surface: #17181A;
+  --surface-2: #1E2023;
+  --lime: #B9EA45;
+  --lime-dim: rgba(185, 234, 69, 0.14);
+  --lime-glow: rgba(185, 234, 69, 0.24);
+  --lime-border: rgba(185, 234, 69, 0.42);
+  --text: #F5F7F0;
+  --muted: #A4AAA0;
+  --ink: #0B0B0C;
+  --border: rgba(245, 247, 240, 0.1);
+  --shadow-float: 0 22px 48px rgba(0, 0, 0, 0.6);
+  --shadow-lime: 0 12px 32px rgba(185, 234, 69, 0.24);
+  --font: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Presentation Mode: Full Slide 100vw x 100dvh, zero chrome */
+.deck-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(245, 247, 240, 0.065) 1px, transparent 1px);
+  background-size: 32px 32px;
+  overflow: hidden;
+  perspective: 2200px;
+}
+
+.deck-viewport.cursor-hidden,
+.deck-viewport.cursor-hidden * {
+  cursor: none !important;
+}
+
+/* Canva-style Workspace Layout */
+.workspace-shell {
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--workspace-bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.workspace-topbar {
+  height: 56px;
+  padding: 0 22px;
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 40;
+}
+
+.workspace-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.present-split {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.present-main-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--lime);
+  color: var(--ink);
+  border: none;
+  border-radius: 10px 0 0 10px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.present-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  background: #a9db38;
+  color: var(--ink);
+  border: none;
+  border-left: 1px solid rgba(11, 11, 12, 0.16);
+  border-radius: 0 10px 10px 0;
+  cursor: pointer;
+}
+
+.present-main-btn:hover,
+.present-drop-btn:hover {
+  filter: brightness(1.06);
+}
+
+.present-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 224px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: var(--shadow-float);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.present-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.present-menu button:hover {
+  background: var(--lime-dim);
+  color: var(--lime);
+}
+
+.workspace-stage-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 32px;
+  overflow: auto;
+  position: relative;
+}
+
+.workspace-slide-frame {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(245, 247, 240, 0.065) 1px, transparent 1px);
+  background-size: 32px 32px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(245, 247, 240, 0.08);
+  overflow: hidden;
+  flex-shrink: 0;
+  perspective: 2200px;
+}
+
+.workspace-notes-drawer {
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--border);
+  padding: 12px 24px;
+  max-height: 112px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.workspace-thumbs-wrap {
+  position: relative;
+  height: 118px;
+  background: #121315;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.workspace-thumbs-wrap::before,
+.workspace-thumbs-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  width: 48px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.workspace-thumbs-wrap::before {
+  left: 0;
+  background: linear-gradient(90deg, #121315 0%, rgba(18, 19, 21, 0) 100%);
+}
+
+.workspace-thumbs-wrap::after {
+  right: 0;
+  background: linear-gradient(270deg, #121315 0%, rgba(18, 19, 21, 0) 100%);
+}
+
+.workspace-thumbs {
+  height: 100%;
+  padding: 10px 32px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Custom 6px rounded scrollbar across thumbs, grid, notes, and presenter view */
+.custom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(164, 170, 160, 0.36) transparent;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(164, 170, 160, 0.36);
+  border-radius: 999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--lime);
+}
+
+.thumb-btn {
+  position: relative;
+  width: 156px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid rgba(245, 247, 240, 0.12);
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(245, 247, 240, 0.065) 1px, transparent 1px);
+  background-size: 10px 10px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.thumb-btn.active {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 1px var(--lime), 0 6px 18px rgba(185, 234, 69, 0.25);
+}
+
+.thumb-num {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(11, 11, 12, 0.85);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+  z-index: 4;
+}
+
+.thumb-btn.active .thumb-num {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.workspace-bottombar {
+  height: 44px;
+  padding: 0 20px;
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.bottom-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bar-btn:hover,
+.bar-btn.active {
+  background: var(--lime-dim);
+  color: var(--lime);
+}
+
+.zoom-slider {
+  width: 112px;
+  accent-color: var(--lime);
+  cursor: pointer;
+}
+
+/* 1920x1080 Logical Slide Stage */
+.slide-stage {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  flex-shrink: 0;
+  transform-origin: center center;
+  background: transparent;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+.slide-canvas {
+  position: absolute;
+  inset: 0;
+  padding: 68px 80px 72px;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 30;
+}
+
+.slide-title {
+  font-size: 62px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.slide-title .kw {
+  color: var(--lime);
+}
+
+.callout-surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-float);
+}
+
+.callout-surface.focus {
+  border-color: var(--lime-border);
+  box-shadow: var(--shadow-float), 0 0 26px rgba(185, 234, 69, 0.16);
+}
+
+.lime-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 800;
+  border-radius: 999px;
+  box-shadow: var(--shadow-lime);
+}
+
+.deck-progress-track {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(245, 247, 240, 0.08);
+  z-index: 60;
+}
+
+.deck-progress-fill {
+  height: 100%;
+  background: var(--lime);
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jump-toast {
+  position: fixed;
+  top: 24px;
+  right: 28px;
+  z-index: 80;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--lime-border);
+  color: var(--lime);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* Overview Grid (G) */
+.overview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(11, 11, 12, 0.95);
+  backdrop-filter: blur(12px);
+  padding: 48px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  overflow-y: auto;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.overview-card {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+.overview-card:hover,
+.overview-card.active {
+  border-color: var(--lime);
+  transform: translateY(-2px);
+}
+
+/* Presenter View (P) */
+.presenter-layout {
+  width: 100vw;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  gap: 20px;
+  padding: 24px 28px;
+}
+
+.presenter-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
